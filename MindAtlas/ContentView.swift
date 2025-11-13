@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ContentView: View {
+    var tests: [Test] = []
     var body: some View {
         VStack {
             Image(systemName: "globe")
