@@ -20,8 +20,17 @@ class Chat: Identifiable {
         messages = []
     }
     
-    func addMessage(_ message: Message) {
+    private func addMessage(_ message: Message) {
         messages.append(message)
     }
+ 
+    func addSystemMsg(fromString message: String) {
+        let msg = Message(text: message, date: NSDate.init(), author: Author.SYSTEM)
+        addMessage(msg)
+    }
     
+    func addUserMsg(fromString message: String) {
+        let msg = Message(text: message, date: NSDate.init(), author: Author.USER)
+        addMessage(msg)
+    }
 }
