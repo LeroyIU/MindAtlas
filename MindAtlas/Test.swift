@@ -5,6 +5,60 @@
 //  Created by Leroy Osagie on 13.11.25.
 //
 
-protocol Test {
+import Foundation
+
+class Test: Identifiable, Hashable, Scoreable {
+    static func == (lhs: Test, rhs: Test) -> Bool {
+        lhs.id == rhs.id
+    }
     
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+    
+    let id: UUID
+    let title: String
+    let chat: Chat
+    var introduction: String = ""
+    var info: String = ""
+    
+    var catalogue: Catalogue
+    var answers: [Int] = []
+    
+    init(title: String) {
+        self.id = UUID()
+        self.title = title
+        self.chat = Chat(title: title)
+        catalogue = Catalogue()
+    }
+    
+    init(title: String, info: String, introduction: String) {
+        self.id = UUID()
+        self.title = title
+        self.chat = Chat(title: title)
+        self.info = info
+        self.introduction = introduction
+        catalogue = Catalogue()
+    }
+    
+    func loadCatalogue() -> [[String]] {
+        return [[String]]()
+    }
+    
+    func getNextQuestion() -> String {
+        //todo
+        return ""
+    }
+    
+    func submitAnswer(answer input: String) -> Bool {
+        let score = Int(input) ?? 0
+        guard score > 0 && score < 6 else {return false}
+        answers.append(score)
+        return true
+        
+    }
+    
+    func getScore() -> [Int] {
+        return [0]
+    }
 }

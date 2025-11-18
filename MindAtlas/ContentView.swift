@@ -10,16 +10,18 @@ import SwiftUI
 struct ContentView: View {
     var tests: [Test] = []
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            List(tests, id: \.id) { test in
+                NavigationLink(test.title, value: test)
+            }
+            .navigationDestination(for: Test.self) { test in
+                ChatView(test: test)
+            }
         }
-        .padding()
     }
 }
 
 #Preview {
-    ContentView()
+    let tests: [Test] = [KolbeIndexTest()]
+    ContentView(tests: tests)
 }

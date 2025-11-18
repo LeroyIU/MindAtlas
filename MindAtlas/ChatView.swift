@@ -1,0 +1,213 @@
+//
+//  ChatView.swift
+//  GovBot
+//
+//  Created by Leroy Osagie on 28.10.25.
+//
+
+import SwiftUI
+
+struct ChatView: View {
+    @State var test: Test
+    @State var chat: Chat
+    @State private var input = ""
+    @State private var documents: [FileDocument] = []
+    @FocusState private var isFocused: Bool
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingDeleteConfirm = false
+    @State private var showingClearConfirm = false
+    @State private var showingInfoPopover = false
+    
+    var inputLabel = "Neue Nachricht"
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // Messages list using ScrollViewReader so we can scroll to bottom
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 8) {
+                        ForEach(chat.messages.indices, id: \.self) { i in
+                            let message = chat.messages[i]
+                            HStack(alignment: .bottom) {
+                                if message.author == .USER { Spacer(minLength: 40) }
+                                
+                                Text(message.text)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                            .fill(message.author == .USER ? Color.blue : Color(.systemGray5))
+                                    )
+                                    .foregroundStyle(message.author == .USER ? .white : .primary)
+                                    .frame(maxWidth: UIScreen.main.bounds.width * 0.66,
+                                           alignment: message.author == .USER ? .trailing : .leading)
+                                
+                                if message.author == .SYSTEM { Spacer(minLength: 40) }
+                            }
+                            .id(i)
+                        }
+                    }
+                    .padding()
+                }
+                .onAppear { scrollToBottom(proxy) }
+                .onChange(of: chat.messages.count) { _ in scrollToBottom(proxy) }
+            }
+            
+            // Input bar
+            HStack {
+                // Documents button
+                Button {
+                    // TODO: handle document picking
+                } label: {
+                    Image(systemName: documents.isEmpty ? "plus.circle" : "plus.circle.fill")
+                }
+                .badge(documents.count)
+                .disabled(true)
+                
+                // Text input
+                TextField(inputLabel, text: $input)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .focused($isFocused)
+                    .onSubmit {
+                        submitMessage()
+                    }
+                    
+                // Submit
+                Button {
+                    submitMessage()
+                } label: {
+                    Image(systemName: "paperplane.fill")
+                }
+                .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            .padding()
+            .background(.ultraThinMaterial)
+            .onAppear {
+                isFocused = true
+            }
+            .onChange(of: chat.messages) { _ in
+                isFocused = true
+            }
+        }
+        .navigationTitle(chat.title)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Menu {
+                    Button{
+                        showingInfoPopover = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "info.circle")
+                            Text("Info")
+                        }
+                    }
+                    Button{
+                        showingClearConfirm = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "clear")
+                            Text("Vorgang abbrechen")
+                        }
+                    }
+                    Button{
+                        showingDeleteConfirm = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "trash")
+                            Text("Vorgang löschen")
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+            }
+        }
+        .confirmationDialog("Diesen Vorgang abbrechen und löschen?", isPresented: $showingDeleteConfirm, titleVisibility: .visible) {
+            Button("Löschen", role: .destructive) {
+                // Remove current chat from data source and dismiss the view
+                deleteCurrentChatAndClose()
+            }
+            Button("Abbrechen", role: .cancel) { }
+        }
+        .confirmationDialog("Diesen Vorgang neu beginnen?", isPresented: $showingClearConfirm, titleVisibility: .visible) {
+            Button("Löschen", role: .destructive) {
+                // Remove current chat from data source and dismiss the view
+                chat.messages.removeAll(keepingCapacity: false)
+            }
+            Button("Abbrechen", role: .cancel) { }
+        }
+        .popover(isPresented: $showingInfoPopover) {
+            Button(role: .cancel) {
+                showingInfoPopover = false
+            } label: {
+                HStack {
+                    Spacer()
+                    Image(systemName: "x.circle")
+                }
+                .padding()
+            }
+            ScrollView{
+                Text(test.info)
+                    .padding()
+            }
+        }
+    }
+    
+    init(test: Test) {
+        self.test = test
+        self.chat = test.chat
+    }
+    
+    
+    func submitMessage() {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        // Use input before clearing it
+        let newMessage = Message(text: trimmed, date: NSDate(), author: .USER)
+        chat.addMessage(newMessage)
+        input = ""
+    }
+    
+    private func deleteCurrentChatAndClose() {
+        // TODO: Replace the following with actual deletion logic for your model/store
+        // Example pseudocode:
+        // chatsStore.delete(chat)
+        // After deletion, dismiss the current view
+        dismiss()
+    }
+}
+
+private func scrollToBottom(_ proxy: ScrollViewProxy) {
+    // Scroll to the last message if available
+    // Using indices ensures stable IDs
+    // If there are no messages, do nothing
+    // Dispatch to the next run loop to ensure layout has updated
+    DispatchQueue.main.async {
+        // Find the last index based on chat messages count
+        // Since this is a free function, we cannot access `chat` directly here.
+        // We'll rely on the fact that callers compute the last index and pass via proxy.scrollTo.
+    }
+}
+
+// Overload helper as a View extension to access state
+private extension View {
+    func scrollToBottom(_ proxy: ScrollViewProxy, count: Int) {
+        DispatchQueue.main.async {
+            guard count > 0 else { return }
+            proxy.scrollTo(count - 1, anchor: .bottom)
+        }
+    }
+}
+
+// Update ChatView to use the helper that knows the count
+extension ChatView {
+    private func scrollToBottom(_ proxy: ScrollViewProxy) {
+        scrollToBottom(proxy, count: chat.messages.count)
+    }
+}
+
+#Preview {
+    let test = KolbeIndexTest()
+    
+    ChatView(test: KolbeIndexTest())
+}
