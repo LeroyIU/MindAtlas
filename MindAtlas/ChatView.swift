@@ -9,7 +9,6 @@ import SwiftUI
 
 struct ChatView: View {
     @State var test: Test
-    @State var chat: Chat
     @State private var input = ""
     @State private var documents: [FileDocument] = []
     @FocusState private var isFocused: Bool
@@ -26,8 +25,8 @@ struct ChatView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 8) {
-                        ForEach(chat.messages.indices, id: \.self) { i in
-                            let message = chat.messages[i]
+                        ForEach(test.chat.messages.indices, id: \.self) { i in
+                            let message = test.chat.messages[i]
                             HStack(alignment: .bottom) {
                                 if message.author == .USER { Spacer(minLength: 40) }
                                 
@@ -50,7 +49,7 @@ struct ChatView: View {
                     .padding()
                 }
                 .onAppear { scrollToBottom(proxy) }
-                .onChange(of: chat.messages.count) { _ in scrollToBottom(proxy) }
+                .onChange(of: test.chat.messages.count) { _ in scrollToBottom(proxy) }
             }
             
             // Input bar
@@ -66,6 +65,7 @@ struct ChatView: View {
                 
                 // Text input
                 TextField(inputLabel, text: $input)
+                    .keyboardType(.decimalPad)
                     .textFieldStyle(RoundedBorderTextFieldStyle())
                     .focused($isFocused)
                     .onSubmit {
@@ -85,11 +85,11 @@ struct ChatView: View {
             .onAppear {
                 isFocused = true
             }
-            .onChange(of: chat.messages) { _ in
+            .onChange(of: test.chat.messages) { _ in
                 isFocused = true
             }
         }
-        .navigationTitle(chat.title)
+        .navigationTitle(test.chat.title)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
@@ -132,7 +132,7 @@ struct ChatView: View {
         .confirmationDialog("Diesen Vorgang neu beginnen?", isPresented: $showingClearConfirm, titleVisibility: .visible) {
             Button("Löschen", role: .destructive) {
                 // Remove current chat from data source and dismiss the view
-                chat.messages.removeAll(keepingCapacity: false)
+                test.chat.messages.removeAll(keepingCapacity: false)
             }
             Button("Abbrechen", role: .cancel) { }
         }
@@ -155,17 +155,32 @@ struct ChatView: View {
     
     init(test: Test) {
         self.test = test
-        self.chat = test.chat
+        test.chat.addSystemMsg(fromString: test.introduction)
+        test.chat.addSystemMsg(fromString: test.getNextQuestion())
+        
     }
-    
     
     func submitMessage() {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         // Use input before clearing it
-        let newMessage = Message(text: trimmed, date: NSDate(), author: .USER)
-        chat.addMessage(newMessage)
+        test.chat.addUserMsg(message: trimmed)
+        evalInput(input: trimmed)
         input = ""
+    }
+    
+    func evalInput(input: String) -> Bool {
+        guard let answer = Int(input),
+        answer > 0 && answer <= 10 else {
+            test.chat.addSystemMsg(fromString: "Bitte nur Zahlen von 1 bis 10 angeben")
+            return false
+        }
+        //save answer
+        // todo
+        
+        //get next
+        test.chat.addSystemMsg(fromString: test.catalogue.getNextQuestion()!)
+        return true
     }
     
     private func deleteCurrentChatAndClose() {
@@ -202,7 +217,42 @@ private extension View {
 // Update ChatView to use the helper that knows the count
 extension ChatView {
     private func scrollToBottom(_ proxy: ScrollViewProxy) {
-        scrollToBottom(proxy, count: chat.messages.count)
+        scrollToBottom(proxy, count: test.chat.messages.count)
+    }
+}
+
+struct InputView: View {
+    @State private var input = ""
+    @State private var documents: [FileDocument] = []
+    var inputLabel: String
+    
+    
+    var body: some View {
+        HStack{
+            //Documents
+            Button{
+                //todo
+            } label: {
+                Image(systemName:
+                        documents.isEmpty ? "plus.circle" : "plus.circle.fill")
+            }
+            .badge(documents.count)
+            //Input
+            TextField(inputLabel, text: $input)
+                .textFieldStyle(RoundedBorderTextFieldStyle())
+                
+            //Submit
+            Button{
+                print("Neuer Vorgang: \(input)")
+                //Use input before clearing it
+                input = ""
+            } label: {
+                Image(systemName: "paperplane.fill")
+            }
+        }
+        .padding()
+        .background(.ultraThinMaterial)
+        
     }
 }
 
