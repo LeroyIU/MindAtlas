@@ -7,7 +7,7 @@
 
 import Foundation
 
-class Test: Identifiable, Hashable, Scoreable {
+class Test: Identifiable, Hashable {
     static func == (lhs: Test, rhs: Test) -> Bool {
         lhs.id == rhs.id
     }
