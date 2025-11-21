@@ -29,8 +29,19 @@ class Chat: Identifiable {
         addMessage(msg)
     }
     
-    func addUserMsg(fromString message: String) {
+    func addUserMsg(message: String) {
         let msg = Message(text: message, date: NSDate.init(), author: Author.USER)
         addMessage(msg)
     }
+}
+
+struct Message: Hashable {
+    let text: String
+    let date: NSDate
+    let author: Author
+}
+
+enum Author: String, Codable {
+    case SYSTEM
+    case USER
 }
