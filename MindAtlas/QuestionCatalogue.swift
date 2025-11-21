@@ -54,6 +54,10 @@ class Catalogue {
         used.append(question)
         return question
     }
+    
+    func hasNextQuestion() -> Bool {
+        return !unused.isEmpty
+    }
 }
 
 class Question: Identifiable, Hashable {
