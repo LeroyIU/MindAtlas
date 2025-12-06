@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Charts
 
 struct ChatView: View {
     @State var test: Test
@@ -16,6 +17,7 @@ struct ChatView: View {
     @State private var showingDeleteConfirm = false
     @State private var showingClearConfirm = false
     @State private var showingInfoPopover = false
+    @State private var showingChart = false
     
     var inputLabel = "Neue Nachricht"
     
@@ -26,24 +28,8 @@ struct ChatView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 8) {
                         ForEach(test.chat.messages.indices, id: \.self) { i in
-                            let message = test.chat.messages[i]
-                            HStack(alignment: .bottom) {
-                                if message.author == .USER { Spacer(minLength: 40) }
-                                
-                                Text(message.text)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                            .fill(message.author == .USER ? Color.blue : Color(.systemGray5))
-                                    )
-                                    .foregroundStyle(message.author == .USER ? .white : .primary)
-                                    .frame(maxWidth: UIScreen.main.bounds.width * 0.66,
-                                           alignment: message.author == .USER ? .trailing : .leading)
-                                
-                                if message.author == .SYSTEM { Spacer(minLength: 40) }
-                            }
-                            .id(i)
+                            MessageBubble(message: test.chat.messages[i])
+                                .id(i)
                         }
                     }
                     .padding()
@@ -51,18 +37,8 @@ struct ChatView: View {
                 .onAppear { scrollToBottom(proxy) }
                 .onChange(of: test.chat.messages.count) { _ in scrollToBottom(proxy) }
             }
-            
             // Input bar
             HStack {
-                // Documents button
-                Button {
-                    // TODO: handle document picking
-                } label: {
-                    Image(systemName: documents.isEmpty ? "plus.circle" : "plus.circle.fill")
-                }
-                .badge(documents.count)
-                .disabled(true)
-                
                 // Text input
                 TextField(inputLabel, text: $input)
                     .keyboardType(.decimalPad)
@@ -71,7 +47,7 @@ struct ChatView: View {
                     .onSubmit {
                         submitMessage()
                     }
-                    
+                
                 // Submit
                 Button {
                     submitMessage()
@@ -91,6 +67,13 @@ struct ChatView: View {
         }
         .navigationTitle(test.chat.title)
         .toolbar {
+            ToolbarItem() {
+                Button() {
+                    showingChart = true
+                } label: {
+                    Image(systemName: "chart.pie")
+                }
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button{
@@ -151,12 +134,26 @@ struct ChatView: View {
                     .padding()
             }
         }
+        .popover(isPresented: $showingChart) {
+            Button(role: .cancel) {
+                showingChart = false
+            } label: {
+                HStack {
+                    Spacer()
+                    Image(systemName: "x.circle")
+                }
+                .padding()
+            }
+            let score = test.getScore()
+            ResultView(result: score)
+        }
     }
+    
     
     init(test: Test) {
         self.test = test
         test.chat.addSystemMsg(fromString: test.introduction)
-        test.chat.addSystemMsg(fromString: test.getNextQuestion())
+        test.chat.addSystemMsg(fromString: test.getNextQuestion()?.text ?? "")
         
     }
     
@@ -176,10 +173,17 @@ struct ChatView: View {
             return false
         }
         //save answer
+        test.catalogue.setAnswer(answer: String(answer))
         // todo
         
         //get next
-        test.chat.addSystemMsg(fromString: test.catalogue.getNextQuestion()!)
+        if test.catalogue.hasNextQuestion() {
+            test.chat.addSystemMsg(fromString: test.catalogue.getNextQuestion()!.text)
+        } else {
+            //ResultView
+            showingChart = true
+        }
+        
         return true
     }
     
@@ -189,6 +193,19 @@ struct ChatView: View {
         // chatsStore.delete(chat)
         // After deletion, dismiss the current view
         dismiss()
+    }
+    
+    private func bindScore(scores: [Int]) -> [(String, Int)] {
+        var result = [(String, Int)]()
+        var values = scores
+        let categories = ["Fact Finder", "Follow Thru", "Quick Start", "Implementor"]
+        while values.count < categories.count {
+            values.append(0)
+        }
+        for i in 0..<categories.count {
+            result.append((categories[i], scores[i]))
+        }
+        return result
     }
 }
 
@@ -256,8 +273,49 @@ struct InputView: View {
     }
 }
 
-#Preview {
-    let test = KolbeIndexTest()
+struct BarChart: View {
+    let data: [(String, Int)] = [
+    ("A", 10),
+    ("B", 20),
+    ("C", 30),
+    ("D", 40)]
     
+    var body: some View {
+        Chart {
+            ForEach(data, id: \.0) { pair in
+                let (label, value) = pair
+                BarMark(
+                    x: .value("Kategorie", label),
+                    y: .value("Wert", value)
+                )
+            }
+        }
+        .frame(height: 200)
+        .padding()
+    }
+}
+
+struct MessageBubble: View {
+    let message: Message
+    var body: some View {
+        HStack(alignment: .bottom) {
+            if message.author == .USER { Spacer(minLength: 40) }
+            Text(message.text)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(message.author == .USER ? Color.blue : Color(.systemGray5))
+                )
+                .foregroundStyle(message.author == .USER ? .white : .primary)
+                .frame(maxWidth: UIScreen.main.bounds.width * 0.66,
+                       alignment: message.author == .USER ? .trailing : .leading)
+            if message.author == .SYSTEM { Spacer(minLength: 40) }
+        }
+    }
+}
+
+#Preview {
     ChatView(test: KolbeIndexTest())
 }
+

@@ -8,13 +8,13 @@
 import SwiftUI
 
 struct ContentView: View {
-    var tests: [Test] = []
+    var tests: [KolbeIndexTest] = []
     var body: some View {
         NavigationStack {
             List(tests, id: \.id) { test in
                 NavigationLink(test.title, value: test)
             }
-            .navigationDestination(for: Test.self) { test in
+            .navigationDestination(for: KolbeIndexTest.self) { test in
                 ChatView(test: test)
             }
         }
@@ -22,6 +22,6 @@ struct ContentView: View {
 }
 
 #Preview {
-    let tests: [Test] = [KolbeIndexTest()]
+    let tests: [KolbeIndexTest] = [KolbeIndexTest()]
     ContentView(tests: tests)
 }

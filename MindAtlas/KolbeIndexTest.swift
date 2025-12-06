@@ -18,13 +18,13 @@ class KolbeIndexTest: Test {
             return catalogue
         }
         catalogue.load(fromCSV: content)
-        let totalQuestions = catalogue.branches.map { $0.catalogue.count }.reduce(0, +)
-        print("Loaded catalogue of \(catalogue.branches.count) branches with \(totalQuestions) questions.")
+        let categoryCount = Set(catalogue.questions.map(\.category)).count
+        print("Loaded catalogue of \(categoryCount) branches with \(catalogue.questions.count) questions.")
         return catalogue
     }
     
     init() {
-        let introduction = ""
+        let introduction = "Beantworte die Fragen einfach mit Zahlen von 1 bis 10. 1 bedeutet trifft kaum zu, 10 bedeutet trifft stark zu. Nach Beantwortung dieser Fragen erhalten Sie ein Ergebnis, das Ihnen hilft, besser zu verstehen, wie Sie arbeiten und wie Sie Ihre Ziele erreichen können."
         let info = """
 Was ist der Kolbe Index?
 
@@ -52,20 +52,16 @@ In MindAtlas werden die Ergebnisse genutzt, um dir einen besseren Überblick üb
         catalogue = loadCatalogue()
     }
     
-    override func getScore() -> [Int] {
-        guard answers.count == catalogue.count else {return [0,0,0,0]}
+    override func getScore() -> Result {
+        let dict = catalogue.getScore()
+        var scores: [Double] = []
+        var labels: [String] = []
+        for (key, value) in dict {
+            labels.append(key)
+            scores.append(value)
+        }
         
-        let factFinderScores = Array(answers[0..<10])
-        let followThruScores = Array(answers[10..<20])
-        let quickStartScores = Array(answers[20..<30])
-        let implementorScores = Array(answers[30..<40])
-        
-        let factFinderScore = calculateScore(factFinderScores)
-        let followThruScore = calculateScore(followThruScores)
-        let quickStartScore = calculateScore(quickStartScores)
-        let implementorScore = calculateScore(implementorScores)
-        
-        return [factFinderScore, followThruScore, quickStartScore, implementorScore]
+        return Result(title: "Kolbe Index Score", scores: scores, labels: labels, description: info)        
     }
     
     func calculateScore(_ scores: [Int]) -> Int {
@@ -86,6 +82,10 @@ In MindAtlas werden die Ergebnisse genutzt, um dir einen besseren Überblick üb
             result[last!].append(contentsOf: branch.content)
         }
         return result
+    }
+    
+    override func getNextQuestion() -> Question? {
+        return catalogue.getNextQuestion() ?? nil
     }
 }
 

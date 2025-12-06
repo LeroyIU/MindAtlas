@@ -58,6 +58,28 @@ class Catalogue {
     func hasNextQuestion() -> Bool {
         return !unused.isEmpty
     }
+    
+    func setAnswer(answer: String) {
+        used.last!.answer = answer
+    }
+    
+    func getScore() -> [String:Double]{
+        var result = [String: Double]()
+        var sum = [String: Int]()
+        var count = [String: Int]()
+        for question in used {
+            guard let answerText = question.answer, let answerValue = Int(answerText) else { continue }
+            let currentSum = sum[question.category] ?? 0
+            let currentCount = count[question.category] ?? 0
+            sum[question.category] = currentSum + answerValue
+            count[question.category] = currentCount + 1
+        }
+        for (branch, s) in sum {
+            let c = count[branch] ?? 1
+            result[branch] = Double(s) / Double(c)
+        }
+        return result
+    }
 }
 
 class Question: Identifiable, Hashable {

@@ -45,9 +45,8 @@ class Test: Identifiable, Hashable {
         return [[String]]()
     }
     
-    func getNextQuestion() -> String {
-        //todo
-        return ""
+    func getNextQuestion() -> Question? {
+        return nil
     }
     
     func submitAnswer(answer input: String) -> Bool {
@@ -58,7 +57,7 @@ class Test: Identifiable, Hashable {
         
     }
     
-    func getScore() -> [Int] {
-        return [0]
+    func getScore() -> Result {
+        return Result(title: "Testergebnis", scores: [0, 0, 0, 0], labels: ["A", "B", "C", "D"], description: "Keine Beschreibung verfügbar")
     }
 }

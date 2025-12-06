@@ -9,7 +9,7 @@ import SwiftUI
 
 @main
 struct MindAtlasApp: App {
-    let tests: [Test] = [KolbeIndexTest()]
+    let tests: [KolbeIndexTest] = [KolbeIndexTest()]
     var body: some Scene {
         WindowGroup {
             ContentView(tests: tests)
@@ -18,5 +18,5 @@ struct MindAtlasApp: App {
 }
 
 #Preview(){
+    ContentView(tests: [KolbeIndexTest()])
 }
-
