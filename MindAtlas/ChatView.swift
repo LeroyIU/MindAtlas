@@ -22,7 +22,9 @@ struct ChatView: View {
     var inputLabel = "Neue Nachricht"
     
     var body: some View {
-        VStack(spacing: 0) {
+        
+        VStack() {
+            progressBar
             // Messages list using ScrollViewReader so we can scroll to bottom
             ScrollViewReader { proxy in
                 ScrollView {
@@ -38,32 +40,11 @@ struct ChatView: View {
                 .onChange(of: test.chat.messages.count) { _ in scrollToBottom(proxy) }
             }
             // Input bar
-            HStack {
-                // Text input
-                TextField(inputLabel, text: $input)
-                    .keyboardType(.decimalPad)
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .focused($isFocused)
-                    .onSubmit {
-                        submitMessage()
-                    }
-                
-                // Submit
-                Button {
-                    submitMessage()
-                } label: {
-                    Image(systemName: "paperplane.fill")
-                }
-                .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            }
-            .padding()
-            .background(.ultraThinMaterial)
-            .onAppear {
-                isFocused = true
-            }
-            .onChange(of: test.chat.messages) { _ in
-                isFocused = true
-            }
+            inputBar
+            // Floating sticky progress bar overlay
+            .padding(.top, 48)
+        }
+        .overlay(alignment: .top) {
         }
         .navigationTitle(test.chat.title)
         .toolbar {
@@ -89,15 +70,7 @@ struct ChatView: View {
                     } label: {
                         HStack {
                             Image(systemName: "clear")
-                            Text("Vorgang abbrechen")
-                        }
-                    }
-                    Button{
-                        showingDeleteConfirm = true
-                    } label: {
-                        HStack {
-                            Image(systemName: "trash")
-                            Text("Vorgang löschen")
+                            Text("Vorgang zurücksetzen")
                         }
                     }
                 } label: {
@@ -112,7 +85,7 @@ struct ChatView: View {
             }
             Button("Abbrechen", role: .cancel) { }
         }
-        .confirmationDialog("Diesen Vorgang neu beginnen?", isPresented: $showingClearConfirm, titleVisibility: .visible) {
+        .confirmationDialog("Diesen Vorgang zurücksetzen und neu beginnen?", isPresented: $showingClearConfirm, titleVisibility: .visible) {
             Button("Löschen", role: .destructive) {
                 // Remove current chat from data source and dismiss the view
                 test.chat.messages.removeAll(keepingCapacity: false)
@@ -146,6 +119,62 @@ struct ChatView: View {
             }
             let score = test.getScore()
             ResultView(result: score)
+        }
+    }
+    
+    var progressBar: some View {
+        // Compute progress from the test if possible
+        let total = max(test.catalogue.questions.count, 1)
+        let answered = min(test.catalogue.getUsedQuestionsCount(), total)
+        let progress = Double(answered) / Double(total)
+        return VStack {
+            HStack(spacing: 12) {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.secondary.opacity(0.2))
+                        .frame(height: 10)
+                    Capsule().fill(Color.accentColor)
+                        .frame(width: max(10, (UIScreen.main.bounds.width - 64) * progress), height: 10)
+                        .animation(.easeInOut(duration: 0.25), value: progress)
+                }
+                Text("\(answered)/\(total)")
+                    .font(.caption).monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.ultraThinMaterial, in: Capsule())
+            .shadow(color: .black.opacity(0.15), radius: 6, x: 0, y: 3)
+        }
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity, alignment: .top)
+    }
+    
+    var inputBar: some View {
+        HStack {
+            // Text input
+            TextField(inputLabel, text: $input)
+                .keyboardType(.decimalPad)
+                .textFieldStyle(RoundedBorderTextFieldStyle())
+                .focused($isFocused)
+                .onSubmit {
+                    submitMessage()
+                }
+            
+            // Submit
+            Button {
+                submitMessage()
+            } label: {
+                Image(systemName: "paperplane.fill")
+            }
+            .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .padding()
+        .background(.ultraThinMaterial)
+        .onAppear {
+            isFocused = true
+        }
+        .onChange(of: test.chat.messages) { _ in
+            isFocused = true
         }
     }
     

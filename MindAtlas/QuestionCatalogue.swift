@@ -80,6 +80,10 @@ class Catalogue {
         }
         return result
     }
+    
+    func getUsedQuestionsCount() -> Int {
+        return used.count
+    }
 }
 
 class Question: Identifiable, Hashable {
