@@ -19,6 +19,10 @@ struct ChatView: View {
     @State private var showingInfoPopover = false
     @State private var showingChart = false
     
+    @ObservedObject var catalog: Catalogue
+    
+    
+    
     var inputLabel = "Neue Nachricht"
     
     var body: some View {
@@ -125,7 +129,7 @@ struct ChatView: View {
     var progressBar: some View {
         // Compute progress from the test if possible
         let total = max(test.catalogue.questions.count, 1)
-        let answered = min(test.catalogue.getUsedQuestionsCount(), total)
+        let answered = min(test.catalogue.count, total)
         let progress = Double(answered) / Double(total)
         return VStack {
             HStack(spacing: 12) {
@@ -136,7 +140,7 @@ struct ChatView: View {
                         .frame(width: max(10, (UIScreen.main.bounds.width - 64) * progress), height: 10)
                         .animation(.easeInOut(duration: 0.25), value: progress)
                 }
-                Text("\(answered)/\(total)")
+                Text("\(test.catalogue.count)/\(test.catalogue.questions.count)")
                     .font(.caption).monospacedDigit()
                     .foregroundStyle(.secondary)
             }
@@ -183,7 +187,7 @@ struct ChatView: View {
         self.test = test
         test.chat.addSystemMsg(fromString: test.introduction)
         test.chat.addSystemMsg(fromString: test.getNextQuestion()?.text ?? "")
-        
+        catalog = test.catalogue
     }
     
     func submitMessage() {

@@ -6,12 +6,14 @@
 //
 
 import Foundation
+import Combine
 
-class Catalogue {
+class Catalogue: ObservableObject {
     
     private(set) var questions: [Question] = []
     private var unused: [Question] = []
     private var used: [Question] = []
+    @Published var count: Int = 0
     
     func addQuestion(category: String, question: String) {
         let question = Question(text: question, category: category)
@@ -61,6 +63,7 @@ class Catalogue {
     
     func setAnswer(answer: String) {
         used.last!.answer = answer
+        count = used.count
     }
     
     func getScore() -> [String:Double]{

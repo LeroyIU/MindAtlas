@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 class Test: Identifiable, Hashable {
     static func == (lhs: Test, rhs: Test) -> Bool {
@@ -22,7 +23,7 @@ class Test: Identifiable, Hashable {
     var introduction: String = ""
     var info: String = ""
     
-    var catalogue: Catalogue
+    @ObservedObject var catalogue: Catalogue
     var answers: [Int] = []
     
     init(title: String) {
