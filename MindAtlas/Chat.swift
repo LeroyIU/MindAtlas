@@ -5,13 +5,14 @@
 //  Created by Leroy Osagie on 28.10.25.
 //
 import Foundation
+import Combine
 
-class Chat: Identifiable {
+class Chat: Identifiable, ObservableObject {
     
     let id: String
     let creationDate: NSDate
     var title: String
-    var messages: [Message]
+    @Published var messages: [Message]
     
     init(title: String) {
         self.id = UUID().uuidString
@@ -32,6 +33,10 @@ class Chat: Identifiable {
     func addUserMsg(message: String) {
         let msg = Message(text: message, date: NSDate.init(), author: Author.USER)
         addMessage(msg)
+    }
+    
+    func reset() {
+        messages.removeAll()
     }
 }
 

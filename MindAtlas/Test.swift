@@ -61,4 +61,16 @@ class Test: Identifiable, Hashable {
     func getScore() -> Result {
         return Result(title: "Testergebnis", scores: [0, 0, 0, 0], labels: ["A", "B", "C", "D"], description: "Keine Beschreibung verfügbar")
     }
+    
+    func begin() {
+        chat.addSystemMsg(fromString: introduction)
+        chat.addSystemMsg(fromString: getNextQuestion()?.text ?? "")
+    }
+    
+    func reset() {
+        chat.reset()
+        catalogue.reset()
+        answers.removeAll(keepingCapacity: true)
+        begin()
+    }
 }

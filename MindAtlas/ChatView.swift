@@ -92,7 +92,7 @@ struct ChatView: View {
         .confirmationDialog("Diesen Vorgang zurücksetzen und neu beginnen?", isPresented: $showingClearConfirm, titleVisibility: .visible) {
             Button("Löschen", role: .destructive) {
                 // Remove current chat from data source and dismiss the view
-                test.chat.messages.removeAll(keepingCapacity: false)
+                test.reset()
             }
             Button("Abbrechen", role: .cancel) { }
         }
@@ -185,8 +185,7 @@ struct ChatView: View {
     
     init(test: Test) {
         self.test = test
-        test.chat.addSystemMsg(fromString: test.introduction)
-        test.chat.addSystemMsg(fromString: test.getNextQuestion()?.text ?? "")
+        test.begin()
         catalog = test.catalogue
     }
     

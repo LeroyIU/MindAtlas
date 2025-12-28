@@ -87,6 +87,12 @@ class Catalogue: ObservableObject {
     func getUsedQuestionsCount() -> Int {
         return used.count
     }
+    
+    func reset() {
+        unused = questions
+        used.removeAll()
+        count = 0
+    }
 }
 
 class Question: Identifiable, Hashable {
