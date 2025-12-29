@@ -52,7 +52,8 @@ class Catalogue: ObservableObject {
     
     func getNextQuestion() -> Question? {
         guard !unused.isEmpty else {return nil}
-        let question = unused.removeFirst()
+        let question = unused.randomElement()!
+        unused.remove(at: unused.firstIndex(of: question)!)
         used.append(question)
         return question
     }
