@@ -8,15 +8,14 @@
 import SwiftUI
 
 struct ContentView: View {
-    var tests: [KolbeIndexTest] = []
+    @State var tests: [Test] = []
     var body: some View {
-        NavigationStack {
-            List(tests, id: \.id) { test in
-                NavigationLink(test.title, value: test)
-            }
-            .navigationDestination(for: KolbeIndexTest.self) { test in
-                ChatView(test: test)
-            }
+        TabView {
+            AssessmentView(tests: $tests)
+                .tabItem { Label("Assessment", systemImage: "chart.line.text.clipboard") }
+
+            HabitView()
+                .tabItem { Label("Habits", systemImage: "calendar") }
         }
     }
 }
