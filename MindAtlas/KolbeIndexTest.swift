@@ -48,6 +48,7 @@ Der Kolbe Index ist kein medizinisches Diagnoseverfahren und ersetzt keine ärzt
 
 In MindAtlas werden die Ergebnisse genutzt, um dir einen besseren Überblick über deinen eigenen Stil zu geben und dir Reflexionsimpulse anzubieten, nicht um dich zu bewerten.
 """
+        
         super.init(title: "Kolbe Index", info: info, introduction: introduction)
         catalogue = loadCatalogue()
     }
@@ -60,8 +61,21 @@ In MindAtlas werden die Ergebnisse genutzt, um dir einen besseren Überblick üb
             labels.append(key)
             scores.append(value)
         }
+        let resultInterpretation = """
+            Faktenfinder (Fact Finder)
+            Diese Kategorie beschreibt, wie stark du Informationen sammelst und analysierst, bevor du handelst. Ein hoher Wert deutet darauf hin, dass du gern recherchierst, Details prüfst, Risiken durchdenkst und Entscheidungen auf eine solide Wissensbasis stellst. Ein niedrigerer Wert spricht eher für einen pragmatischen Umgang mit Informationen, bei dem du mit dem genannten Rahmen arbeitest und lieber zügig in die Umsetzung gehst.
+
+            Strukturierer (Follow Thru)
+            Diese Kategorie zeigt, wie wichtig dir Ordnung, Prozesse und klare Abläufe sind. Ein hoher Wert bedeutet, dass du gern planst, Strukturen aufbaust, Schritte definierst und Dinge systematisch zu Ende bringst. Ein niedrigerer Wert weist darauf hin, dass du flexibler und spontaner vorgehst, dich nicht gern an starre Pläne bindest und lieber situativ organisierst.
+
+            Unterstützer (Quick Start)
+            Diese Kategorie steht für deinen Umgang mit Unsicherheit, Veränderung und Innovation. Ein hoher Wert deutet darauf hin, dass du gern Neues ausprobierst, schnell entscheidest, Risiken akzeptierst und durch Experimentieren vorankommst. Ein niedrigerer Wert spricht eher für Stabilitätsorientierung, vorsichtiges Vorgehen und den Wunsch, Veränderungen erst dann zu machen, wenn sie gut begründet und sicher sind.
+
+            Implementierer (Implemento
+            Diese Kategorie beschreibt, wie stark du über das „Anfassen“ und das Konkrete arbeitest, also über greifbare Lösungen, Materialien, Prototypen oder praktische Umsetzung. Ein hoher Wert steht oft für eine Vorliebe für praktische, realitätsnahe Lösungen und das Lernen durch Tun. Ein niedrigerer Wert deutet darauf hin, dass du eher abstrakt, konzeptionell oder digital arbeitest und weniger Bedarf hast, Dinge physisch zu gestalten oder zu testen.
+            """
         
-        return Result(title: "Kolbe Index Score", scores: scores, labels: labels, description: info)        
+        return Result(title: "Kolbe Index Score", scores: scores, labels: labels, description: resultInterpretation)
     }
     
     func calculateScore(_ scores: [Int]) -> Int {

@@ -16,9 +16,9 @@ struct Result: Identifiable, Hashable {
     /// Optionale Labels je Dimension
     var labels: [String] = ["Fact Finder", "Follow Thru", "Quick Start", "Implementor"]
     //Beschreibung
-    var description: String?
+    var description: String
 
-    init(title: String, scores: [Double], labels: [String]? = nil, description: String? = nil) {
+    init(title: String, scores: [Double], labels: [String]? = nil, description: String = "") {
         self.title = title
         self.scores = scores
         if let labels = labels, labels.count == scores.count {
@@ -27,6 +27,7 @@ struct Result: Identifiable, Hashable {
             // Falls Labels übergeben wurden, aber nicht passen, generische Labels erzeugen
             self.labels = scores.enumerated().map { "Score \($0.offset + 1)" }
         }
+        self.description = description
     }
 }
 
@@ -88,9 +89,10 @@ struct ResultView: View {
             Text("Beschreibung:")
                 .font(.title2)
                 .bold()
-            Text(result.description ?? "")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            ScrollView() {
+                Text(result.description)
+                    .font(.caption)
+            }
         }
         .padding()
     }

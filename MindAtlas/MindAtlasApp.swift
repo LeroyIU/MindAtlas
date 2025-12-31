@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct MindAtlasApp: App {
@@ -14,9 +15,15 @@ struct MindAtlasApp: App {
         WindowGroup {
             ContentView(tests: tests)
         }
+        .modelContainer(for: Habit.self, inMemory: false)
     }
 }
 
 #Preview(){
     ContentView(tests: [KolbeIndexTest()])
+}
+
+#Preview() {
+    let habit = Habit(title: "Test", subtitle: "Test2", image: "", trend: .flat)
+    HabitPreview(habit: habit)
 }

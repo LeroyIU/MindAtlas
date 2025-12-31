@@ -6,16 +6,29 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
     @State var tests: [Test] = []
     var body: some View {
         TabView {
-            AssessmentView(tests: $tests)
-                .tabItem { Label("Assessment", systemImage: "chart.line.text.clipboard") }
-
-            HabitView()
-                .tabItem { Label("Habits", systemImage: "calendar") }
+            NavigationStack {
+                StartPage()
+            }
+            .tabItem { Label("Start", systemImage: "house") }
+            NavigationStack {
+                AssessmentView(tests: $tests)
+                    
+            }
+            .tabItem { Label("Assessment", systemImage: "chart.line.text.clipboard") }
+            NavigationStack {
+                HabitView()
+            }
+            .tabItem { Label("Habits", systemImage: "calendar")}
+            NavigationStack {
+                ProfileView()
+            }
+            .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }
     }
 }
