@@ -23,7 +23,3 @@ struct MindAtlasApp: App {
     ContentView(tests: [KolbeIndexTest()])
 }
 
-#Preview() {
-    let habit = Habit(title: "Test", subtitle: "Test2", image: "", trend: .flat)
-    HabitPreview(habit: habit)
-}

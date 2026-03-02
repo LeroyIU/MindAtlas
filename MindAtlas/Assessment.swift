@@ -10,6 +10,10 @@ struct AssessmentView: View {
     @Binding var tests: [Test]
     
     var body: some View {
+        chat
+    }
+    
+    private var navStack: some View {
         NavigationStack {
             List(tests, id: \.id) { test in
                 NavigationLink(test.title, value: test)
@@ -18,6 +22,10 @@ struct AssessmentView: View {
                 ChatView(test: test)
             }
         }
+    }
+    
+    private var chat: some View {
+        ChatView(test: KolbeIndexTest())
     }
 }
 

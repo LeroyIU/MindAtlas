@@ -75,7 +75,7 @@ In MindAtlas werden die Ergebnisse genutzt, um dir einen besseren Überblick üb
             Diese Kategorie beschreibt, wie stark du über das „Anfassen“ und das Konkrete arbeitest, also über greifbare Lösungen, Materialien, Prototypen oder praktische Umsetzung. Ein hoher Wert steht oft für eine Vorliebe für praktische, realitätsnahe Lösungen und das Lernen durch Tun. Ein niedrigerer Wert deutet darauf hin, dass du eher abstrakt, konzeptionell oder digital arbeitest und weniger Bedarf hast, Dinge physisch zu gestalten oder zu testen.
             """
         
-        return Result(title: "Kolbe Index Score", scores: scores, labels: labels, description: resultInterpretation)
+        return Result(title: "Kolbe Index Bewertung", scores: scores, labels: labels, description: resultInterpretation)
     }
     
     func calculateScore(_ scores: [Int]) -> Int {

@@ -13,22 +13,13 @@ struct ContentView: View {
     var body: some View {
         TabView {
             NavigationStack {
-                StartPage()
-            }
-            .tabItem { Label("Start", systemImage: "house") }
-            NavigationStack {
-                AssessmentView(tests: $tests)
-                    
-            }
-            .tabItem { Label("Assessment", systemImage: "chart.line.text.clipboard") }
-            NavigationStack {
                 HabitView()
             }
             .tabItem { Label("Habits", systemImage: "calendar")}
             NavigationStack {
-                ProfileView()
+                AssessmentView(tests: $tests)
             }
-            .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+            .tabItem { Label("Assessment", systemImage: "chart.line.text.clipboard") }
         }
     }
 }

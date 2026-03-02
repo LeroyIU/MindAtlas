@@ -11,38 +11,63 @@ import SwiftData
 import Charts
 
 struct HabitView: View {
+    @Environment(\.editMode) private var editMode
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\Habit.title, comparator: .localizedStandard)]) private var habits: [Habit]
-
+    @State private var showCreateHabit: Bool = false
+    
+    private var isEditing: Bool {
+            editMode?.wrappedValue == .active
+        }
+    
     var body: some View {
         
-            List {
-                ForEach(habits) { habit in
-                    NavigationLink {
-                        HabitDetailView(habit: habit)
-                    } label: {
-                        HabitPreview(habit: habit)
-                    }
+        List {
+            ForEach(habits) { habit in
+                NavigationLink {
+                    HabitDetailView(habit: habit)
+                } label: {
+                    HabitPreview(habit: habit)
                 }
-                .onDelete(perform: deleteItems)
             }
-            .animation(.default, value: habits)
+            .onDelete(perform: deleteItems)
+        }
+        .animation(.default, value: habits)
         .navigationTitle("Meine Habits")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: addItem) {
-                    Label("Add Item", systemImage: "plus")
+                Button {
+                    showCreateHabit = true
+                } label: {
+                    Label("Hinzufügen", systemImage: "plus")
                 }
             }
             ToolbarItem() {
-                EditButton()
+                Button {
+                    toggleEditMode()
+                } label: {
+                    Label(isEditing ? "Fertig" : "Bearbeiten",
+                          systemImage: isEditing ? "checkmark" : "pencil")
+                }
             }
         }
+        .sheet(isPresented: $showCreateHabit) {
+            CreateView { newHabit in
+                modelContext.insert(newHabit)
+                showCreateHabit = false
+            }
+            
+        }
     }
+    
+    private func toggleEditMode() {
+            let isEditing = editMode?.wrappedValue.isEditing == true
+            editMode?.wrappedValue = isEditing ? .inactive : .active
+        }
 
     private func addItem() {
         withAnimation {
-            let habit = Habit(title: "Training", subtitle: "3x/week", image: "figure.strengthtraining.traditional", trend: .up)
+            let habit = Habit(title: "Training", subtitle: "3x/Woche", image: "figure.strengthtraining.traditional", trend: .up)
             modelContext.insert(habit)
             do {
                 try modelContext.save()
@@ -64,6 +89,32 @@ struct HabitView: View {
         }
     }
 }
+
+struct CreateView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var habit: Habit = Habit(title: "", subtitle: "", image: "target", trend: .flat)
+    let onSave: (Habit) -> Void
+
+    var body: some View {
+        VStack {
+            Text("Neues Habit erstellen")
+                .font(.title)
+            Spacer()
+            TextField("Name:", text: $habit.title)
+            TextField("Beschreibung:", text: $habit.subtitle)
+        Spacer()
+            Button {
+                onSave(habit)
+                dismiss()
+            } label: {
+                Label("Speichern", systemImage: "checkmark.rectangle")
+            }
+            .labelStyle(.iconOnly)
+        }
+        .padding()
+    }
+}
+
 
 @Model
 class Habit: Identifiable{
@@ -132,18 +183,18 @@ struct HabitDetailView: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Edit") {
+                Button("Bearbeiten") {
                     //todo
                 }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Add") {
+                Button("Hinzufügen") {
                     habit.addEntry()
                 }
             }
         }
         .navigationTitle("Insights")
-        .confirmationDialog("Are you sure to delete this entry ? ", isPresented: $deleteConfirmation, titleVisibility: .visible) {
+        .confirmationDialog("Bist du sicher ?", isPresented: $deleteConfirmation, titleVisibility: .visible) {
             if let logToDelete {
                 Text(logToDelete, style: .date)
                 Button("Delete", role: .destructive) {
@@ -152,7 +203,7 @@ struct HabitDetailView: View {
                     deleteConfirmation = false
                 }
             }
-            Button("Cancel", role: .cancel) {
+            Button("Abbrechen", role: .cancel) {
                 self.logToDelete = nil
                 deleteConfirmation = false
             }
@@ -186,7 +237,7 @@ struct HabitDetailView: View {
     var calender: some View {
         VStack() {
             HStack() {
-                Text("Calendar")
+                Text("Kalender")
                     .font(.title2)
                     .padding(15)
                 Spacer()
@@ -220,7 +271,7 @@ struct HabitDetailView: View {
             }
             .padding(.horizontal)
         } header: {
-            Text("Your Logs")
+            Text("Dein Habit Log")
         }
     }
     

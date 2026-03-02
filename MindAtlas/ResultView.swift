@@ -25,7 +25,7 @@ struct Result: Identifiable, Hashable {
             self.labels = labels
         } else if labels != nil {
             // Falls Labels übergeben wurden, aber nicht passen, generische Labels erzeugen
-            self.labels = scores.enumerated().map { "Score \($0.offset + 1)" }
+            self.labels = scores.enumerated().map { "Bewertung \($0.offset + 1)" }
         }
         self.description = description
     }
@@ -44,7 +44,7 @@ struct ResultView: View {
     private var bars: [ResultBar] {
         let labels = result.labels
         return result.scores.enumerated().map { idx, val in
-            let safeLabel = idx < labels.count ? labels[idx] : "Score \(idx + 1)"
+            let safeLabel = idx < labels.count ? labels[idx] : "Bewertung \(idx + 1)"
             return ResultBar(label: safeLabel, value: val)
         }
     }
